@@ -36,7 +36,7 @@ case "$hidden" in
 esac
 jq -c --arg ts "$now" --argjson dim "$dim" '
   select(.index == 0)
-  | (if (.delta | test("^( {4}|\t| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|(-{3,}|\\*{3,}|_{3,}) *(\n|$)))")) then "\n\n" else " " end) as $sep
+  | (if (.delta | test("^( {4}|\t| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|((-[ \t]*){3,}|(\\*[ \t]*){3,}|(_[ \t]*){3,})(\n|$)))")) then "\n\n" else " " end) as $sep
   | (if $dim == 1 then "\u001b[2m[" + $ts + "]\u001b[22m" else "[" + $ts + "]" end) as $stamp
   | {hookSpecificOutput: {hookEventName: "MessageDisplay", displayContent: ($stamp + $sep + .delta)}}
 ' 2>/dev/null

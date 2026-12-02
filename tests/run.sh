@@ -33,11 +33,16 @@ check_empty() {
   fi
 }
 
+# raw ENTRYPOINT INDEX DELTA [HIDDEN]: what message-timestamp.sh prints. No output leaves the batch
+# as it was; an empty displayContent would hide it.
+raw() {
+  jq -cn --argjson i "$2" --arg d "$3" '{index: $i, delta: $d}' |
+    CLAUDE_CODE_ENTRYPOINT="$1" CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS="${4:-}" bash "$msg"
+}
+
 # display ENTRYPOINT INDEX DELTA [HIDDEN]: the displayContent that message-timestamp.sh returns.
 display() {
-  jq -cn --argjson i "$2" --arg d "$3" '{index: $i, delta: $d}' |
-    CLAUDE_CODE_ENTRYPOINT="$1" CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS="${4:-}" bash "$msg" |
-    jq -r '.hookSpecificOutput.displayContent // empty'
+  raw "$@" | jq -r '.hookSpecificOutput.displayContent'
 }
 
 dim="${esc}\\[2m\\[${time_re}\\]${esc}\\[22m"
@@ -50,9 +55,9 @@ check_empty "prompt: nothing without an entrypoint" "$(env -u CLAUDE_CODE_ENTRYP
 
 # Message hook: where the time goes.
 check "message: dimmed time inline before text" "$(display cli 0 "Owls fly.")" "^${dim} Owls fly\\.$"
-check_empty "message: later batches unchanged" "$(display cli 1 "more text")"
-check_empty "message: nothing for claude -p" "$(display sdk-cli 0 "Owls fly.")"
-for start in "## Bats" "- item" "1. item" '```sh' "> quote" "| a | b |" "---" "    code" "[x]: https://example.com"; do
+check_empty "message: later batches unchanged" "$(raw cli 1 "more text")"
+check_empty "message: nothing for claude -p" "$(raw sdk-cli 0 "Owls fly.")"
+for start in "## Bats" "- item" "1. item" '```sh' "> quote" "| a | b |" "---" "- - -" "_ _ _" "*  *  *" "---- ----" "    code" "[x]: https://example.com"; do
   check "message: own line before \"$start\"" "$(display cli 0 "$start")" "^${dim}"$'\n\n'"$(printf "%s" "$start" | sed 's/[][\.*^$|+?(){}]/\\&/g')$"
 done
 check "message: inline before a word that starts with #" "$(display cli 0 "#hashtag")" "^${dim} #hashtag$"

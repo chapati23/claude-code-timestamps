@@ -2,13 +2,12 @@
 
 **See when you sent each prompt and when Claude replied.** A Claude Code plugin that puts the local time on your prompts and on Claude's replies in the terminal.
 
-Type this at the prompt of a Claude Code session, then start a new session:
+Type these two commands at the prompt of a Claude Code session, then start a new session:
 
 ```
-/plugin install timestamps --marketplace chapati23/claude-code-timestamps
+/plugin marketplace add chapati23/claude-code-timestamps
+/plugin install timestamps@claude-code-timestamps
 ```
-
-From a shell, the same command is `claude plugin install timestamps --marketplace chapati23/claude-code-timestamps`.
 
 You need Claude Code 2.1.152 or newer, and `jq` on your `PATH`.
 
@@ -32,6 +31,7 @@ Claude does not see the times. They change only what your terminal shows: the tr
 - **A reply that only calls tools gets no time.**
 - **Start a new session after you install.** In Claude Code 2.1.333, a session that was already running when the hooks were added showed the `Sent` line but no reply times.
 - **Visible escape codes.** If you set `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS` to `1`, `true`, `yes` or `on`, the reply time is not dimmed, because Claude Code would print the dimming codes as characters. When the variable is not set, a Claude Code feature flag decides whether those codes show, and the hook cannot read that flag.
+- **Other hooks that change replies.** Claude Code 2.1.334 shows the result of only one `MessageDisplay` hook for each reply. In a test with this plugin and a second hook that also changed replies, only the time showed. To have both changes, combine them in one hook.
 - **A stray `](` in the first paragraph of a reply**, as in `Title](x)`, can join the end of the dimming code into a Markdown link.
 
 ## Update and remove
@@ -62,7 +62,7 @@ Copy `scripts/prompt-timestamp.sh` and `scripts/message-timestamp.sh` to a folde
 }
 ```
 
-If your settings already have a `hooks` object, add the two entries to it. Do not install the plugin as well: with both, each reply gets two times.
+If your settings already have a `hooks` object, add the two entries to it. Do not also install the plugin: the two copies would do the same work twice.
 
 ## How it works
 
