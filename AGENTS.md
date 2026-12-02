@@ -6,6 +6,14 @@ This repository is a Claude Code plugin. The repository root is the plugin folde
 - Checks: `bash tests/run.sh`, `shellcheck scripts/*.sh tests/run.sh` and `claude plugin validate .`. Run all three before you open a pull request.
 - A change to what the terminal shows needs a live check in a real Claude Code session: `claude --plugin-dir .` from this folder. Say in the pull request what you saw.
 - The README states the limits of the hooks. When a change adds, removes or alters one, update the README in the same pull request.
+- The repository's social preview is `docs/img/social-preview.png` (1280×640), built from `docs/img/source/social-preview.html`. After you edit the HTML, rebuild the PNG with Chrome from the repository root, then upload it under Settings → Social preview. GitHub does not read it from the repository.
+
+  ```sh
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+    --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,640 \
+    --virtual-time-budget=6000 --screenshot=docs/img/social-preview.png \
+    "file://$PWD/docs/img/source/social-preview.html"
+  ```
 
 ## Releases
 
