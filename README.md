@@ -57,7 +57,7 @@ The hooks never stop Claude Code. On any error they print nothing, and you see t
 
 ## What you get
 
-- **Below each prompt**, a line with the time you sent it: `Sent 13:01:42`. Claude Code puts `UserPromptSubmit says:` in front of it. The plugin cannot change that label.
+- **Below each prompt**, a line with the time you sent it: `Sent 13:01:42`. Claude Code puts `UserPromptSubmit says:` in front of it. It is a separate line because Claude Code lets a hook change how a reply is shown, but not how your prompt is shown. To show you something, a prompt hook can only add a message below the prompt. Claude Code puts the hook's name in front of that message, so the plugin cannot remove the label.
 - **At the start of each reply**, the time in dimmed brackets: `[13:01:45]`. Some Markdown must start its own line to render: a `#` heading, a list, a quote, a table that starts with `|`, a code block, a horizontal rule or a link reference definition. When a reply starts with one of these, the time goes on its own line.
 
 Times are local and use the 24-hour clock, `HH:MM:SS`. Claude Code's own `done 1:01 PM` line is separate and keeps its format. The plugin has no settings.
