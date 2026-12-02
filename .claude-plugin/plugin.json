@@ -1,0 +1,10 @@
+{
+  "name": "timestamps",
+  "version": "0.1.0",
+  "description": "Shows the time on your prompts and on Claude's replies in the Claude Code terminal",
+  "author": { "name": "chapati23", "url": "https://github.com/chapati23" },
+  "homepage": "https://github.com/chapati23/claude-code-timestamps",
+  "repository": "https://github.com/chapati23/claude-code-timestamps",
+  "license": "MIT",
+  "keywords": ["timestamps", "time", "hooks", "terminal"]
+}
