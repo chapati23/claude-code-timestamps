@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/prompt-timestamp.sh\"", "timeout": 5 }] }
+    ],
+    "MessageDisplay": [
+      { "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/message-timestamp.sh\"", "timeout": 5 }] }
+    ]
+  }
+}

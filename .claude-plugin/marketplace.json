@@ -1,0 +1,6 @@
+{
+  "name": "claude-code-timestamps",
+  "description": "Timestamps: a Claude Code plugin that shows the time on prompts and replies",
+  "owner": { "name": "chapati23" },
+  "plugins": [{ "name": "timestamps", "source": "./" }]
+}
