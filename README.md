@@ -92,9 +92,11 @@ claude plugin update timestamps@claude-code-timestamps
 To remove the plugin and its marketplace:
 
 ```sh
-claude plugin uninstall timestamps@claude-code-timestamps
-claude plugin marketplace remove claude-code-timestamps
+claude plugin uninstall timestamps@claude-code-timestamps --scope user
+claude plugin marketplace remove claude-code-timestamps --scope user
 ```
+
+The install commands above use the user scope. If you installed with `--scope project` or `--scope local`, pass that scope here instead. Without `--scope`, the second command removes the marketplace from every scope.
 
 ## Without the plugin system
 
@@ -102,10 +104,15 @@ claude plugin marketplace remove claude-code-timestamps
 
    ```sh
    base=https://raw.githubusercontent.com/chapati23/claude-code-timestamps/main/scripts
-   mkdir -p ~/.claude/bin
-   curl -fsSLo ~/.claude/bin/prompt-timestamp.sh "$base/prompt-timestamp.sh"
-   curl -fsSLo ~/.claude/bin/message-timestamp.sh "$base/message-timestamp.sh"
+   dir=~/.claude/bin
+   mkdir -p "$dir"
+   curl -fsSLo "$dir/prompt-timestamp.sh.new" "$base/prompt-timestamp.sh" &&
+     curl -fsSLo "$dir/message-timestamp.sh.new" "$base/message-timestamp.sh" &&
+     mv "$dir/prompt-timestamp.sh.new" "$dir/prompt-timestamp.sh" &&
+     mv "$dir/message-timestamp.sh.new" "$dir/message-timestamp.sh"
    ```
+
+   The scripts replace the installed copies only when both downloads succeed.
 
 2. Add the hooks to `~/.claude/settings.json`:
 
