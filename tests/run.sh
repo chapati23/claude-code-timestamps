@@ -73,6 +73,29 @@ for value in 0 false nope; do
     "$(display cli 0 "Owls fly." "$value")" "^${dim} Owls fly\\.$"
 done
 
+# Both hooks exit 0. Exit status 2 from UserPromptSubmit would block the prompt.
+runs=$((runs + 1))
+if CLAUDE_CODE_ENTRYPOINT=cli bash "$prompt" </dev/null >/dev/null &&
+  printf '{"index":0,"delta":"x"}' | CLAUDE_CODE_ENTRYPOINT=cli bash "$msg" >/dev/null; then
+  printf "ok   both: exit 0\n"
+else
+  printf "FAIL both: non-zero exit\n"
+  fails=$((fails + 1))
+fi
+
+# Both hooks show local time. Asia/Kathmandu is UTC+05:45, so a UTC time cannot pass.
+# within_clock NAME COMMAND...: the HH:MM in the output of COMMAND is the local time before or after.
+within_clock() {
+  local name="$1" before out after
+  shift
+  before="$(TZ=Asia/Kathmandu date +%H:%M)"
+  out="$(TZ=Asia/Kathmandu "$@")"
+  after="$(TZ=Asia/Kathmandu date +%H:%M)"
+  check "$name" "$out" "(^|[^0-9])(${before}|${after}):[0-9]{2}"
+}
+within_clock "prompt: local time" env CLAUDE_CODE_ENTRYPOINT=cli bash "$prompt"
+within_clock "message: local time" display cli 0 "Owls fly."
+
 # Both hooks exit 0 on bad input.
 runs=$((runs + 1))
 if printf "not json" | CLAUDE_CODE_ENTRYPOINT=cli bash "$msg" >/dev/null 2>&1; then

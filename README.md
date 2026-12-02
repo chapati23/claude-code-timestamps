@@ -9,7 +9,7 @@ Type these two commands at the prompt of a Claude Code session, then start a new
 /plugin install timestamps@claude-code-timestamps
 ```
 
-You need Claude Code 2.1.152 or newer, and `jq` 1.6 or newer on your `PATH`.
+You need Claude Code 2.1.152 or newer, `bash`, and `jq` 1.6 or newer on your `PATH`. On Windows, `bash` comes with Git Bash.
 
 ![A Claude Code session in a terminal. Below each prompt, a grey line reads "UserPromptSubmit says: Sent" and the time. Each reply starts with the time in grey square brackets. A reply that starts with a heading has the time on its own line.](docs/img/terminal.png)
 
@@ -32,6 +32,7 @@ Claude does not see the times. They change only what your terminal shows: the tr
 - **Start a new session after you install.** In Claude Code 2.1.333, a session that was already running when the hooks were added showed the `Sent` line but no reply times.
 - **Visible escape codes.** If you set `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS` to `1`, `true`, `yes` or `on`, the reply time is not dimmed, because Claude Code would print the dimming codes as characters. When the variable is not set, a Claude Code feature flag decides whether those codes show, and the hook cannot read that flag.
 - **Other hooks that change replies.** Claude Code 2.1.334 shows the result of only one `MessageDisplay` hook for each reply. In a test with this plugin and a second hook that also changed replies, only the time showed. To have both changes, combine them in one hook.
+- **Unusual reply starts.** The time goes on its own line only for the Markdown starts listed above. A reply whose first line is blank, or a horizontal rule with Windows line ends, gets the time inline, which can change how that first block renders.
 - **A stray `](` in the first paragraph of a reply**, as in `Title](x)`, can join the end of the dimming code into a Markdown link.
 
 ## Update and remove
