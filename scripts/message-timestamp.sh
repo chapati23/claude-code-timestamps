@@ -24,20 +24,18 @@
 set -u
 [ "${CLAUDE_CODE_ENTRYPOINT:-}" = "cli" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
-now="$(date "+%H:%M:%S")" || exit 0
 # CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS makes Claude Code print each ESC byte as a visible character,
 # so the time is not dimmed when it is on. Claude Code 2.1.333 trims the value, ignores case and
 # treats 1, true, yes and on as on. When the variable is unset or unrecognized, a Claude Code
 # feature flag decides; the hook cannot read that flag and dims the time.
-hidden="$(printf "%s" "${CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS:-}" | tr -d "[:space:]" | tr "[:upper:]" "[:lower:]")"
-case "$hidden" in
-  1 | true | yes | on) dim=0 ;;
-  *) dim=1 ;;
-esac
-jq -c --arg ts "$now" --argjson dim "$dim" '
+# jq reads the clock and the variable itself, after the index check, so a later batch starts no
+# other process. $ENV and strflocaltime need jq 1.6 or newer.
+jq -c '
   select(.index == 0)
-  | (if (.delta | test("^( {4}|\t| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|((-[ \t]*){3,}|(\\*[ \t]*){3,}|(_[ \t]*){3,})(\n|$)))")) then "\n\n" else " " end) as $sep
-  | (if $dim == 1 then "\u001b[2m[" + $ts + "]\u001b[22m" else "[" + $ts + "]" end) as $stamp
+  | (now | strflocaltime("%H:%M:%S")) as $ts
+  | (($ENV.CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS // "") | gsub("\\s"; "") | ascii_downcase) as $hidden
+  | (if (.delta | test("^( {0,3}\t| {4}| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|((-[ \t]*){3,}|(\\*[ \t]*){3,}|(_[ \t]*){3,})(\n|$)))")) then "\n\n" else " " end) as $sep
+  | (if (["1", "true", "yes", "on"] | index($hidden)) then "[" + $ts + "]" else "\u001b[2m[" + $ts + "]\u001b[22m" end) as $stamp
   | {hookSpecificOutput: {hookEventName: "MessageDisplay", displayContent: ($stamp + $sep + .delta)}}
 ' 2>/dev/null
 exit 0

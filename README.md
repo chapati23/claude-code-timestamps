@@ -9,7 +9,7 @@ Type these two commands at the prompt of a Claude Code session, then start a new
 /plugin install timestamps@claude-code-timestamps
 ```
 
-You need Claude Code 2.1.152 or newer, and `jq` on your `PATH`.
+You need Claude Code 2.1.152 or newer, and `jq` 1.6 or newer on your `PATH`.
 
 ![A Claude Code session in a terminal. Below each prompt, a grey line reads "UserPromptSubmit says: Sent" and the time. Each reply starts with the time in grey square brackets. A reply that starts with a heading has the time on its own line.](docs/img/terminal.png)
 
@@ -18,7 +18,7 @@ _Recorded in Claude Code 2.1.334 with this plugin, then drawn as an image. In a 
 ## What you get
 
 - **Below each prompt**, a line with the time you sent it: `Sent 13:01:42`. Claude Code puts `UserPromptSubmit says:` in front of it. The plugin cannot change that label.
-- **At the start of each reply**, the time in dimmed brackets: `[13:01:45]`. When a reply starts with a heading, a list, a quote, a table that starts with `|`, a code block or a horizontal rule, the time goes on its own line, so that the Markdown still renders.
+- **At the start of each reply**, the time in dimmed brackets: `[13:01:45]`. When a reply starts with a `#` heading, a list, a quote, a table that starts with `|`, a code block or a horizontal rule, the time goes on its own line, so that the Markdown still renders.
 
 Times are local and use the 24-hour clock, `HH:MM:SS`.
 
