@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # MessageDisplay hook. Puts the local time, as "[HH:MM:SS] ", in front of each assistant message on
-# screen. The time is dimmed (SGR 2, ended by SGR 22) so that it stands apart from the message text;
-# Claude Code passes these escape codes through to the terminal. Known limit: the "[" of the closing
-# code can open a Markdown link when the first paragraph holds a stray "](", as in "Title](x)";
-# a backslash before it makes Claude Code drop the ESC byte instead.
+# screen. The time is plain text by default. It is dimmed (SGR 2, ended by SGR 22) only when
+# CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS is off, see below. Known limit of the dimmed form: the "[" of
+# the closing code can open a Markdown link when the first paragraph holds a stray "](", as in
+# "Title](x)"; a backslash before it makes Claude Code drop the ESC byte instead.
 #
 # Claude Code calls this hook once per batch of streamed lines; only the first batch of a message
 # (index 0) gets the time, so each message shows it once. A heading, list, quote, table, horizontal
@@ -24,10 +24,11 @@
 set -u
 [ "${CLAUDE_CODE_ENTRYPOINT:-}" = "cli" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
-# CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS makes Claude Code print each ESC byte as a visible character,
-# so the time is not dimmed when it is on. Claude Code 2.1.333 trims the value, ignores case and
-# treats 1, true, yes and on as on. When the variable is unset or unrecognized, a Claude Code
-# feature flag decides; the hook cannot read that flag and dims the time.
+# Since 2.1.353, Claude Code prints each ESC byte as a visible character by default, so escape codes
+# would show as text. CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0 turns that off, and only then does the
+# hook dim the time. The hook trims the value, ignores case and takes 0, false, no and off as off.
+# When the variable is unset or unrecognized, the hook cannot tell what Claude Code does, so the
+# time stays plain, which is readable either way.
 # jq reads the clock and the variable itself, after the index check, so a later batch starts no
 # other process. $ENV and strflocaltime need jq 1.6 or newer.
 jq -c '
@@ -35,7 +36,7 @@ jq -c '
   | (now | strflocaltime("%H:%M:%S")) as $ts
   | (($ENV.CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS // "") | gsub("\\s"; "") | ascii_downcase) as $hidden
   | (if (.delta | test("^( {0,3}\t| {4}| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|((-[ \t]*){3,}|(\\*[ \t]*){3,}|(_[ \t]*){3,})(\n|$)))")) then "\n\n" else " " end) as $sep
-  | (if (["1", "true", "yes", "on"] | index($hidden)) then "[" + $ts + "]" else "\u001b[2m[" + $ts + "]\u001b[22m" end) as $stamp
+  | (if (["0", "false", "no", "off"] | index($hidden) | not) then "[" + $ts + "]" else "\u001b[2m[" + $ts + "]\u001b[22m" end) as $stamp
   | {hookSpecificOutput: {hookEventName: "MessageDisplay", displayContent: ($stamp + $sep + .delta)}}
 ' 2>/dev/null
 exit 0

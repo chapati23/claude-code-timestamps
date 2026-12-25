@@ -4,7 +4,7 @@
 
 ![A Claude Code session in a terminal. Below each prompt, a grey line reads "UserPromptSubmit says: Sent" and the time. Each reply starts with the time in grey square brackets. A reply that starts with a heading has the time on its own line.](docs/img/terminal.png)
 
-_A Claude Code 2.1.334 session with this plugin, recorded in a terminal and rendered to PNG. In a real terminal, the time before each reply is dimmed; the image shows it in grey._
+_A Claude Code 2.1.334 session with this plugin, recorded in a terminal and rendered to PNG. That version dimmed the time before each reply. It is now plain text by default (see [Dim the reply time](#dim-the-reply-time))._
 
 ## Install
 
@@ -39,7 +39,7 @@ claude plugin install timestamps@claude-code-timestamps
 In the new session, send any prompt. You should see:
 
 - below the prompt: `UserPromptSubmit says: Sent 14:03:22`
-- at the start of the reply: a dimmed `[14:03:25]`
+- at the start of the reply: `[14:03:25]`
 
 From a shell, `claude plugin list` shows `timestamps@claude-code-timestamps` with `Status: ✔ enabled`.
 
@@ -53,18 +53,24 @@ The hooks never stop Claude Code. On any error they print nothing, and you see t
 | A `Sent` line, but no time on replies | `jq` is missing or older than 1.6 | Run `jq --version`, and install or update `jq`. |
 | | The session started before the install | Start a new session. |
 | | Another plugin or setting has a `MessageDisplay` hook (see [Limits](#limits)) | Turn the other hook off, or combine both in one hook. |
-| `[2m` or `␛[2m` before the time | Your Claude Code shows escape codes as characters | Start Claude Code with `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=1`. The time then shows without dimming. |
+| `[2m` or `␛[2m` before the time | Plugin version 0.1.0 with Claude Code 2.1.353 or newer, which shows escape codes as characters | [Update the plugin](#update-and-remove), then start a new session. |
 
 ## What you get
 
 - **Below each prompt**, a line with the time you sent it: `Sent 13:01:42`. Claude Code puts `UserPromptSubmit says:` in front of it. It is a separate line because Claude Code lets a hook change how a reply is shown, but not how your prompt is shown. To show you something, a prompt hook can only add a message below the prompt. Claude Code puts the hook's name in front of that message, so the plugin cannot remove the label.
-- **At the start of each reply**, the time in dimmed brackets: `[13:01:45]`. Some Markdown must start its own line to render: a `#` heading, a list, a quote, a table that starts with `|`, a code block, a horizontal rule or a link reference definition. When a reply starts with one of these, the time goes on its own line.
+- **At the start of each reply**, the time in brackets: `[13:01:45]`. Some Markdown must start its own line to render: a `#` heading, a list, a quote, a table that starts with `|`, a code block, a horizontal rule or a link reference definition. When a reply starts with one of these, the time goes on its own line.
 
 Times are local and use the 24-hour clock, `HH:MM:SS`. Claude Code's own `done 1:01 PM` line is separate and keeps its format. The plugin has no settings.
 
 **The trade-off:** with the plugin, Claude Code shows a reply line by line instead of word by word. A long one-line paragraph appears when it is complete.
 
 Claude does not see the times. They change only what your terminal shows: the transcript and Claude's context keep the original text. So you cannot ask Claude when you sent a prompt.
+
+### Dim the reply time
+
+Start Claude Code with `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0` to have the reply time dimmed. Dimming needs terminal escape codes, and since 2.1.353 Claude Code shows those as characters unless this variable is off.
+
+**The cost:** the variable applies to all of Claude Code. Invisible characters in any text then stay invisible, and they can hide content from you.
 
 ## Limits
 
@@ -76,7 +82,7 @@ Claude does not see the times. They change only what your terminal shows: the tr
 <details>
 <summary>A rare display glitch</summary>
 
-If the first paragraph of a reply holds `](`, as in `Title](x)`, Markdown can read the end of the dimming code as the start of a link. That paragraph then renders wrong.
+This affects only the [dimmed time](#dim-the-reply-time). If the first paragraph of a reply holds `](`, as in `Title](x)`, Markdown can read the end of the dimming code as the start of a link. That paragraph then renders wrong.
 
 </details>
 
@@ -140,7 +146,7 @@ To update, run step 1 again. To remove, delete the two entries and the two scrip
 Two hooks, each a short bash script:
 
 - `scripts/prompt-timestamp.sh` is a `UserPromptSubmit` hook. It returns `{"systemMessage": "Sent HH:MM:SS"}`. Claude Code shows a `systemMessage` to you and does not add it to Claude's context.
-- `scripts/message-timestamp.sh` is a `MessageDisplay` hook. Claude Code calls it for each group of streamed lines of a reply. For the first group, it returns the text with the time in front. The dimming is the terminal code for faint text (SGR 2), which SGR 22 ends.
+- `scripts/message-timestamp.sh` is a `MessageDisplay` hook. Claude Code calls it for each group of streamed lines of a reply. For the first group, it returns the text with the time in front. The optional dimming is the terminal code for faint text (SGR 2), which SGR 22 ends.
 
 ## Contributing
 
