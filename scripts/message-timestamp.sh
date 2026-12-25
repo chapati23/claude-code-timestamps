@@ -34,7 +34,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 jq -c '
   select(.index == 0)
   | (now | strflocaltime("%H:%M:%S")) as $ts
-  | (($ENV.CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS // "") | gsub("\\s"; "") | ascii_downcase) as $hidden
+  | (($ENV.CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS // "") | gsub("^\\s+|\\s+$"; "") | ascii_downcase) as $hidden
   | (if (.delta | test("^( {0,3}\t| {4}| {0,3}(#{1,6}(\\s|$)|[-*+]\\s|[0-9]+[.)]\\s|```|~~~|>|\\||\\[[^\\]]+\\]:|((-[ \t]*){3,}|(\\*[ \t]*){3,}|(_[ \t]*){3,})(\n|$)))")) then "\n\n" else " " end) as $sep
   | (if (["0", "false", "no", "off"] | index($hidden) | not) then "[" + $ts + "]" else "\u001b[2m[" + $ts + "]\u001b[22m" end) as $stamp
   | {hookSpecificOutput: {hookEventName: "MessageDisplay", displayContent: ($stamp + $sep + .delta)}}

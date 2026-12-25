@@ -65,7 +65,7 @@ done
 check "message: inline before a word that starts with #" "$(display cli 0 "#hashtag")" "^${plain} #hashtag$"
 
 # Message hook: CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS.
-for value in 1 true yes on nope; do
+for value in 1 true yes on nope "o ff"; do
   check "message: plain time when hidden characters is \"$value\"" \
     "$(display cli 0 "Owls fly." "$value")" "^${plain} Owls fly\\.$"
 done
