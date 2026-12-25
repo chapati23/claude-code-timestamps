@@ -46,7 +46,8 @@ display() {
   raw "$@" | jq -r '.hookSpecificOutput | if .hookEventName == "MessageDisplay" then .displayContent else "wrong event" end'
 }
 
-dim="${esc}\\[2m\\[${time_re}\\]${esc}\\[22m"
+plain="\\[${time_re}\\]"
+dim="${esc}\\[2m${plain}${esc}\\[22m"
 
 # Prompt hook.
 check "prompt: Sent line in the terminal" \
@@ -55,20 +56,23 @@ check_empty "prompt: nothing for claude -p" "$(CLAUDE_CODE_ENTRYPOINT=sdk-cli ba
 check_empty "prompt: nothing without an entrypoint" "$(env -u CLAUDE_CODE_ENTRYPOINT bash "$prompt" </dev/null)"
 
 # Message hook: where the time goes.
-check "message: dimmed time inline before text" "$(display cli 0 "Owls fly.")" "^${dim} Owls fly\\.$"
+check "message: plain time inline before text" "$(display cli 0 "Owls fly.")" "^${plain} Owls fly\\.$"
 check_empty "message: later batches unchanged" "$(raw cli 1 "more text")"
 check_empty "message: nothing for claude -p" "$(raw sdk-cli 0 "Owls fly.")"
 for start in "## Bats" "- item" "1. item" '```sh' "> quote" "| a | b |" "---" "- - -" "_ _ _" "*  *  *" "---- ----" "    code" $'\tcode' $'  \tcode' "[x]: https://example.com"; do
-  check "message: own line before \"$start\"" "$(display cli 0 "$start")" "^${dim}"$'\n\n'"$(printf "%s" "$start" | sed 's/[][\.*^$|+?(){}]/\\&/g')$"
+  check "message: own line before \"$start\"" "$(display cli 0 "$start")" "^${plain}"$'\n\n'"$(printf "%s" "$start" | sed 's/[][\.*^$|+?(){}]/\\&/g')$"
 done
-check "message: inline before a word that starts with #" "$(display cli 0 "#hashtag")" "^${dim} #hashtag$"
+check "message: inline before a word that starts with #" "$(display cli 0 "#hashtag")" "^${plain} #hashtag$"
 
 # Message hook: CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS.
-for value in 1 true " TRUE " yes On; do
+for value in 1 true yes on nope "o ff"; do
   check "message: plain time when hidden characters is \"$value\"" \
-    "$(display cli 0 "Owls fly." "$value")" "^\\[${time_re}\\] Owls fly\\.$"
+    "$(display cli 0 "Owls fly." "$value")" "^${plain} Owls fly\\.$"
 done
-for value in 0 false nope; do
+check "message: plain time when hidden characters is unset" \
+  "$(printf '{"index":0,"delta":"Owls fly."}' | env -u CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS CLAUDE_CODE_ENTRYPOINT=cli bash "$msg" | jq -r .hookSpecificOutput.displayContent)" \
+  "^${plain} Owls fly\\.$"
+for value in 0 false " FALSE " no Off; do
   check "message: dimmed time when hidden characters is \"$value\"" \
     "$(display cli 0 "Owls fly." "$value")" "^${dim} Owls fly\\.$"
 done
