@@ -12,7 +12,7 @@ You need:
 
 | Requirement | Check it with |
 |---|---|
-| Claude Code 2.1.152 or newer (tested on 2.1.334) | `claude --version` |
+| Claude Code 2.1.152 or newer (tested on 2.1.358) | `claude --version` |
 | `bash` (on Windows, Git Bash provides it) | `bash --version` |
 | `jq` 1.6 or newer on your `PATH` | `jq --version` |
 
@@ -53,7 +53,7 @@ The hooks never stop Claude Code. On any error they print nothing, and you see t
 | A `Sent` line, but no time on replies | `jq` is missing or older than 1.6 | Run `jq --version`, and install or update `jq`. |
 | | The session started before the install | Start a new session. |
 | | Another plugin or setting has a `MessageDisplay` hook (see [Limits](#limits)) | Turn the other hook off, or combine both in one hook. |
-| `[2m` or `␛[2m` before the time | Plugin version 0.1.0 with Claude Code 2.1.353 or newer, which shows escape codes as characters | [Update the plugin](#update-and-remove), then start a new session. |
+| `[2m` or `␛[2m` before the time | Plugin version 0.1.0 with Claude Code 2.1.353 or newer, which shows escape codes as characters | [Update the plugin](#update-and-remove), then start a new session. If you installed [without the plugin system](#without-the-plugin-system), repeat step 1 there instead. |
 
 ## What you get
 

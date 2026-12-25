@@ -69,6 +69,9 @@ for value in 1 true yes on nope "o ff"; do
   check "message: plain time when hidden characters is \"$value\"" \
     "$(display cli 0 "Owls fly." "$value")" "^${plain} Owls fly\\.$"
 done
+check "message: plain time when hidden characters is unset" \
+  "$(printf '{"index":0,"delta":"Owls fly."}' | env -u CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS CLAUDE_CODE_ENTRYPOINT=cli bash "$msg" | jq -r .hookSpecificOutput.displayContent)" \
+  "^${plain} Owls fly\\.$"
 for value in 0 false " FALSE " no Off; do
   check "message: dimmed time when hidden characters is \"$value\"" \
     "$(display cli 0 "Owls fly." "$value")" "^${dim} Owls fly\\.$"
